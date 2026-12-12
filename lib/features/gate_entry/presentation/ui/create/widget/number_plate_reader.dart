@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
 
-
 class BlurryImageException implements Exception {
   final double sharpnessScore;
   final double threshold;
@@ -50,9 +49,42 @@ class NumberPlateReader {
     }
 
     const states = [
-      'AP', 'AR', 'AS', 'BR', 'CG', 'CH', 'DD', 'DL', 'DN', 'GA', 'GJ', 'HR',
-      'HP', 'JH', 'JK', 'KA', 'KL', 'LA', 'LD', 'MH', 'ML', 'MN', 'MP', 'MZ',
-      'NL', 'OD', 'PB', 'PY', 'RJ', 'SK', 'TN', 'TS', 'TG', 'TR', 'UK', 'UP',
+      'AP',
+      'AR',
+      'AS',
+      'BR',
+      'CG',
+      'CH',
+      'DD',
+      'DL',
+      'DN',
+      'GA',
+      'GJ',
+      'HR',
+      'HP',
+      'JH',
+      'JK',
+      'KA',
+      'KL',
+      'LA',
+      'LD',
+      'MH',
+      'ML',
+      'MN',
+      'MP',
+      'MZ',
+      'NL',
+      'OD',
+      'PB',
+      'PY',
+      'RJ',
+      'SK',
+      'TN',
+      'TS',
+      'TG',
+      'TR',
+      'UK',
+      'UP',
       'WB'
     ];
 
@@ -97,13 +129,7 @@ class NumberPlateReader {
     return plate;
   }
 
-  /// Computes a sharpness score for [image] using the variance of the
-  /// Laplacian (edge-response) of the grayscale image. Lower scores mean
-  /// a smoother/blurrier image (fewer sharp edges); higher scores mean a
-  /// crisper image. This mirrors the classic OpenCV `cv2.Laplacian(...).var()`
-  /// blur-detection approach.
   static double _computeSharpness(img.Image image) {
-    // Downscale for speed — sharpness signal survives fine at smaller sizes.
     final resized = img.copyResize(
       image,
       width: image.width > 640 ? 640 : image.width,
@@ -117,7 +143,6 @@ class NumberPlateReader {
 
     final List<double> laplacianValues = [];
 
-    // Simple 3x3 Laplacian kernel: [[0,1,0],[1,-4,1],[0,1,0]]
     for (int y = 1; y < height - 1; y++) {
       for (int x = 1; x < width - 1; x++) {
         final center = gray.getPixel(x, y).r;
@@ -143,20 +168,15 @@ class NumberPlateReader {
     return variance;
   }
 
-  /// Throws [BlurryImageException] if [file] is too blurry to OCR reliably.
-  /// Returns the decoded image (so callers don't have to decode twice).
   static img.Image _assertNotBlurry(File file) {
     final bytes = file.readAsBytesSync();
     final decoded = img.decodeImage(bytes);
 
     if (decoded == null) {
-      // Can't even decode it — let downstream OCR handle/report this,
-      // rather than misreporting it as a blur issue.
       throw Exception('Could not decode image file: ${file.path}');
     }
 
     final sharpness = _computeSharpness(decoded);
-    print('Sharpness score: $sharpness (threshold: $_blurThreshold)');
 
     if (sharpness < _blurThreshold) {
       throw BlurryImageException(sharpness, _blurThreshold);
@@ -165,10 +185,7 @@ class NumberPlateReader {
     return decoded;
   }
 
-  /// MAIN FUNCTION
-  /// Throws [BlurryImageException] if the image is too blurry to read.
   static Future<String?> readPlate(File originalImage) async {
-    // Blur check happens first — no point running ML Kit on a smear.
     _assertNotBlurry(originalImage);
 
     final inputImage = InputImage.fromFile(originalImage);
@@ -190,24 +207,16 @@ class NumberPlateReader {
 
       if (lines.isEmpty) return null;
 
-      // Always go through extractIndianPlate — it has the direct regex,
-      // O/I/Z/B normalization, AND the state-anchored fuzzy fallback that
-      // can recover plates a strict regex misses (e.g. stray OCR noise
-      // characters between the RTO code and series letters).
-
-      // 1. Try each line on its own.
       for (final line in lines) {
         final plate = extractIndianPlate(line);
         if (plate != 'Plate not confidently detected') return plate;
       }
 
-      // 2. Try combining adjacent lines (plates often split across lines).
       for (int i = 0; i < lines.length - 1; i++) {
         final plate = extractIndianPlate(lines[i] + lines[i + 1]);
         if (plate != 'Plate not confidently detected') return plate;
       }
 
-      // 3. Last resort: everything combined.
       return extractIndianPlate(lines.join());
     } finally {
       recognizer.close();
@@ -239,7 +248,6 @@ class NumberPlateReader {
       }
     }
 
-    // 🔹 1. Try single-line match
     for (final line in lines) {
       final match = vehicleRegex.firstMatch(line);
       if (match != null) {
@@ -247,7 +255,6 @@ class NumberPlateReader {
       }
     }
 
-    // 🔹 2. Try combining adjacent lines (MOST IMPORTANT)
     for (int i = 0; i < lines.length - 1; i++) {
       final combined = lines[i] + lines[i + 1];
       final match = vehicleRegex.firstMatch(combined);
@@ -255,8 +262,6 @@ class NumberPlateReader {
         return match.group(0);
       }
     }
-
-    // 🔹 3. Try combining all lines (fallback)
     final allCombined = lines.join();
     final match = vehicleRegex.firstMatch(allCombined);
     if (match != null) {

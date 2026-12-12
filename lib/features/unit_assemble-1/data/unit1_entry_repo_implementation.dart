@@ -80,6 +80,7 @@ class Unit1RepoImpl extends BaseApiRepository implements Unit1Repo {
       },
       headers: {HttpHeaders.contentTypeHeader: 'application/json'},
     );
+    $logger.devLog(requestConfig);
 
     final response = await get(requestConfig);
     return response.process((r) => right(r.data!));
@@ -141,6 +142,7 @@ class Unit1RepoImpl extends BaseApiRepository implements Unit1Repo {
         body: jsonEncode({"doctype": 'Unit assembly 1 U1', "doc_id": docid}),
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},
       );
+      $logger.devLog(config);
       final response = await post(config);
       return response.process((r) => right(r.data!));
     });
@@ -167,7 +169,7 @@ class Unit1RepoImpl extends BaseApiRepository implements Unit1Repo {
         "limit_page_length": "None"
       },
     );
-
+$logger.devLog(requestConfig);
     final response = await get(requestConfig);
     return response.process((r) {
       final count = r.data?.length ?? 0;

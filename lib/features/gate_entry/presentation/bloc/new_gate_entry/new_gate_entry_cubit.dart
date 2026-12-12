@@ -27,16 +27,51 @@ class NewGateEntryCubit extends AppBaseCubit<NewGateEntryState> {
     final bytes = file.readAsBytesSync();
     final decoded = img.decodeImage(bytes);
     if (decoded == null) return base64Encode(bytes);
+   final label = 'Captured On';
+final timestamp =
+    DateFormat('dd-MM-yyyy HH:mm:ss').format(DateTime.now());
 
-    final timestamp = DateFormat('dd-MM-yyyy HH:mm:ss').format(DateTime.now());
+final textLayer = img.Image(
+  width: 500,
+height: 120,
+  numChannels: 4,
+);
 
-    img.drawString(
+img.fill(textLayer, color: img.ColorRgba8(255,255,255,255),);
+
+img.drawString(
+  textLayer,
+  'Captured On',
+  font: img.arial48,
+  x: 20,
+  y: 10,
+  color: img.ColorRgb8(0,0,0),
+);
+
+img.drawString(
+  textLayer,
+  timestamp,
+  font: img.arial48,
+  x: 20,
+  y: 65,
+  color: img.ColorRgb8(220, 20, 20),
+);
+
+final scaledTextLayer = img.copyResize(
+  textLayer,
+  width: (textLayer.width * 2.0).round(),
+  height: (textLayer.height * 2.0).round(),
+);
+
+    final dstX = decoded.width - scaledTextLayer.width - 20;
+    final dstY =
+        (decoded.height - scaledTextLayer.height - 10).clamp(0, decoded.height);
+
+    img.compositeImage(
       decoded,
-      timestamp,
-      font: img.arial24,
-      x: 20,
-      y: decoded.height - img.arial24.lineHeight - 10,
-      color: img.ColorRgb8(255, 255, 255),
+      scaledTextLayer,
+      dstX: dstX,
+      dstY: dstY,
     );
 
     final jpgBytes = img.encodeJpg(decoded, quality: 80);
@@ -60,9 +95,8 @@ class NewGateEntryCubit extends AppBaseCubit<NewGateEntryState> {
     final vendorInvPhoto = invoicePhoto.isNull
         ? form.vendorInvPhoto
         : _withTimestamp(invoicePhoto);
-    final vehPhoto = vehiclePhoto.isNull
-        ? form.vehiclePhoto
-        : _withTimestamp(vehiclePhoto);
+    final vehPhoto =
+        vehiclePhoto.isNull ? form.vehiclePhoto : _withTimestamp(vehiclePhoto);
     final vehbackPhoto = vehicleBackPhoto.isNull
         ? form.vehicleBackPhoto
         : _withTimestamp(vehicleBackPhoto);
@@ -74,7 +108,7 @@ class NewGateEntryCubit extends AppBaseCubit<NewGateEntryState> {
       invoiceDate: invoiceDate ?? form.invoiceDate,
       invoiceQty: invoiceQty ?? form.invoiceQty,
       vendorInvPhoto: vendorInvPhoto,
-      suppplierName : vendorName ?? form.suppplierName, 
+      suppplierName: vendorName ?? form.suppplierName,
       vehiclePhoto: vehPhoto,
       invoiceAmt: invoiceAmt ?? form.invoiceAmt,
       remarks: remarks ?? form.remarks,
@@ -98,7 +132,7 @@ class NewGateEntryCubit extends AppBaseCubit<NewGateEntryState> {
       vendorInvNo: entry.vendorInvNo,
       vehiclePhoto: entry.vehiclePhoto,
       vendorInvPhoto: entry.invoicePhoto,
-      suppplierName : entry.supplierName,
+      suppplierName: entry.supplierName,
       remarks: entry.remarks,
       vehicleBackPhoto: entry.vehicleBackPhoto,
     );
@@ -118,7 +152,7 @@ class NewGateEntryCubit extends AppBaseCubit<NewGateEntryState> {
     emitSafeState(state.copyWith(form: form));
   }
 
-   void clearVehicleBackPhoto() {
+  void clearVehicleBackPhoto() {
     final form = state.form.copyWith(vehicleBackPhoto: null);
     emitSafeState(state.copyWith(form: form));
   }

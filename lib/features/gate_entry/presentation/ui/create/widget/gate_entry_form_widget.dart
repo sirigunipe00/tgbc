@@ -1,11 +1,9 @@
 import 'dart:io';
-
 import 'package:tgbc_app/core/core.dart';
 import 'package:tgbc_app/features/gate_entry/model/purchase_order.dart';
 import 'package:tgbc_app/features/gate_entry/presentation/bloc/bloc_provider.dart';
 import 'package:tgbc_app/features/gate_entry/presentation/bloc/new_gate_entry/new_gate_entry_cubit.dart';
 import 'package:tgbc_app/features/gate_entry/presentation/ui/create/widget/number_plate_reader.dart';
-
 import 'package:tgbc_app/styles/app_colors.dart';
 import 'package:tgbc_app/widgets/app_spacer.dart';
 import 'package:tgbc_app/widgets/buttons/app_btn.dart';
@@ -203,7 +201,7 @@ class _GateEntryFormWidgetState extends State<GateEntryFormWidget> {
                 buildWhen: (pv, curr) => pv.form.vehiclePhoto != curr.form.vehiclePhoto,
                 builder: (_, state) {
                   return ImageSelectionWidget1(
-                    title: 'Vechicle Front Photo',
+                    title: 'Vehicle Front Photo',
                     readOnly: isCompleted,
                     key: ValueKey(state.form.vehiclePhoto),
                     borderColor: AppColors.marigoldDDust,
@@ -211,7 +209,7 @@ class _GateEntryFormWidgetState extends State<GateEntryFormWidget> {
                     placeholder: const Icon(Icons.local_shipping,
                         size: 64, color: AppColors.chimneySweep),
                     onView: () {
-                      final data = Pair(form.name ?? 'Vechicle Front Photo',
+                      final data = Pair(form.name ?? 'Vehicle Front Photo',
                           state.form.vehiclePhoto);
                       AppRoute.newGateEntryPreview.push(context, extra: data);
                     },
@@ -227,7 +225,7 @@ class _GateEntryFormWidgetState extends State<GateEntryFormWidget> {
                     pv.form.vehicleBackPhoto != curr.form.vehicleBackPhoto,
                 builder: (_, state) {
                   return ImageSelectionWidget1(
-                    title: 'Vechicle Back Photo',
+                    title: 'Vehicle Back Photo',
                     readOnly: isCompleted,
                     key: ValueKey(state.form.vehicleBackPhoto),
                     borderColor: AppColors.marigoldDDust,
@@ -235,7 +233,7 @@ class _GateEntryFormWidgetState extends State<GateEntryFormWidget> {
                     placeholder: const Icon(Icons.local_shipping,
                         size: 64, color: AppColors.chimneySweep),
                     onView: () {
-                      final data = Pair(form.name ?? 'Vechicle Back Photo',
+                      final data = Pair(form.name ?? 'Vehicle Back Photo',
                           state.form.vehicleBackPhoto);
                       AppRoute.newGateEntryPreview.push(context, extra: data);
                     },
@@ -286,7 +284,7 @@ class _GateEntryFormWidgetState extends State<GateEntryFormWidget> {
           },
         ),
         InputField(
-          title: 'Vechicle Number',
+          title: 'Vehicle Number',
           readOnly: isCompleted,
           isRequired: true,
           controller: _vehicleNoController,
